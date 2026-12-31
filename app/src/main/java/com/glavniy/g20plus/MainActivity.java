@@ -1,0 +1,112 @@
+package com.glavniy.g20plus;
+
+import android.annotation.SuppressLint;
+import android.bluetooth.*;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import androidx.appcompat.app.AppCompatActivity;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+
+@SuppressLint("MissingPermission")
+public class MainActivity extends AppCompatActivity {
+    private WebView webView;
+    private BluetoothAdapter btAdapter;
+    private BluetoothGatt gatt;
+    private BluetoothGattCharacteristic rxChar;
+
+    private static final UUID SERVICE_UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID RX_UUID      = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID TX_UUID      = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new BleBridge(), "AndroidBLE");
+        webView.loadUrl("file:///android_asset/index.html");
+
+        BluetoothManager manager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+        btAdapter = manager.getAdapter();
+    }
+
+    private void sendToWeb(String js) {
+        new Handler(Looper.getMainLooper()).post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    public class BleBridge {
+        @JavascriptInterface
+        public void connectDevice(String macAddress) {
+            if (btAdapter == null) return;
+            BluetoothDevice device = btAdapter.getRemoteDevice(macAddress);
+            if (gatt != null) gatt.close();
+            gatt = device.connectGatt(MainActivity.this, false, gattCallback);
+        }
+
+        @JavascriptInterface
+        public void disconnect() {
+            if (gatt != null) {
+                gatt.disconnect();
+                gatt.close();
+                gatt = null;
+            }
+            sendToWeb("window.onBleStatus && window.onBleStatus('disconnected')");
+        }
+
+        @JavascriptInterface
+        public void sendCommand(String cmd) {
+            if (rxChar != null && gatt != null) {
+                rxChar.setValue(cmd.getBytes(StandardCharsets.UTF_8));
+                gatt.writeCharacteristic(rxChar);
+            }
+        }
+    }
+
+    private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
+        @Override
+        public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
+            if (newState == BluetoothProfile.STATE_CONNECTED) {
+                sendToWeb("window.onBleStatus && window.onBleStatus('connected')");
+                g.discoverServices();
+            } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                sendToWeb("window.onBleStatus && window.onBleStatus('disconnected')");
+            }
+        }
+
+        @Override
+        public void onServicesDiscovered(BluetoothGatt g, int status) {
+            BluetoothGattService service = g.getService(SERVICE_UUID);
+            if (service == null) return;
+            rxChar = service.getCharacteristic(RX_UUID);
+            BluetoothGattCharacteristic txChar = service.getCharacteristic(TX_UUID);
+            if (txChar != null) {
+                g.setCharacteristicNotification(txChar, true);
+                BluetoothGattDescriptor desc = txChar.getDescriptor(CCCD_UUID);
+                if (desc != null) {
+                    desc.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                    g.writeDescriptor(desc);
+                }
+            }
+        }
+
+        @Override
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+            if (TX_UUID.equals(c.getUuid())) {
+                String value = new String(c.getValue(), StandardCharsets.UTF_8).trim();
+                sendToWeb("window.onBleData && window.onBleData('" + value.replace("'", "") + "')");
+            }
+        }
+    };
+}
