@@ -388,7 +388,7 @@
 
 <script>
   let isConnected = false, isPaused = false, soundOn = true;
-  let baseline = 0, rawVal = 0, curVal = 0, threshold = 5;
+  let baseline = null, rawVal = 0, curVal = 0, threshold = 5;
   let scanW = 10, scanH = 10, gridData = [], curIdx = 0;
   let tools = { '3d': false, grid: true, num: false, met: false, int: true };
   let rotX = 0.65, rotZ = -0.6;
@@ -487,8 +487,14 @@
     const n = parseFloat(str);
     if (isNaN(n)) return;
     rawVal = n;
+
+    // Auto-calibrate on the first incoming reading
+    if (baseline === null) {
+      baseline = rawVal;
+    }
+
     if (isPaused) return;
-    let v = Math.round((rawVal - baseline) * 10);
+    let v = Math.round((rawVal - baseline) * 1.5);
     if (v > 130) v = 130; if (v < -130) v = -130;
 
     // Apply Threshold filter
