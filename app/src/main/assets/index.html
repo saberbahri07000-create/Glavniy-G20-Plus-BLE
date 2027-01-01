@@ -213,7 +213,7 @@
 
     <div class="seg-label">Threshold:</div>
     <div class="counter-box">
-      <button onclick="chgThresh(-1)">-</button><span id="set-thresh">10</span><button onclick="chgThresh(1)">+</button>
+      <button onclick="chgThresh(-1)">-</button><span id="set-thresh">5</span><button onclick="chgThresh(1)">+</button>
     </div>
 
     <button class="btn-outline btn-full" onclick="calibrate()">🎚 Calibrate</button>
@@ -277,8 +277,8 @@
       <div class="colorbar-labels"><span>-130</span><span style="color:#16a34a">0</span><span style="color:#dc2626">+130</span></div>
     </div>
     <canvas id="liveCanvas"></canvas>
-    <div class="slider-head"><span>THRESHOLD</span><span id="liveThreshTxt">10 / 60</span></div>
-    <input type="range" min="1" max="60" value="10" oninput="setThreshold(this.value)">
+    <div class="slider-head"><span>THRESHOLD</span><span id="liveThreshTxt">5 / 60</span></div>
+    <input type="range" id="liveThreshRange" min="1" max="60" value="5" oninput="setThreshold(this.value)">
     <div class="btn-row">
       <button class="btn-outline" onclick="resetLive()">↻ Reset</button>
       <button class="btn-grad" id="liveStopBtn" onclick="togglePause()">⏸ Stop</button>
@@ -309,8 +309,8 @@
       <div class="gauge-val" id="gaugeVal">0</div>
       <div class="gauge-labels"><span style="color:#2563eb">-130</span><span style="color:#dc2626">+130</span></div>
     </div>
-    <div class="slider-head"><span>THRESHOLD</span><span id="ptThreshTxt">10 / 60</span></div>
-    <input type="range" min="1" max="60" value="10" oninput="setThreshold(this.value)">
+    <div class="slider-head"><span>THRESHOLD</span><span id="ptThreshTxt">5 / 60</span></div>
+    <input type="range" id="ptThreshRange" min="1" max="60" value="5" oninput="setThreshold(this.value)">
     <div class="btn-row">
       <button class="btn-outline" onclick="resetLive()">↻ Reset</button>
       <button class="btn-grad" id="ptStopBtn" onclick="togglePause()">⏸ Stop</button>
@@ -388,14 +388,34 @@
 
 <script>
   let isConnected = false, isPaused = false, soundOn = true;
-  let baseline = 0, rawVal = 0, curVal = 0, threshold = 10;
+  let baseline = 0, rawVal = 0, curVal = 0, threshold = 5;
   let scanW = 10, scanH = 10, gridData = [], curIdx = 0;
   let tools = { '3d': false, grid: true, num: false, met: false, int: true };
   let rotX = 0.65, rotZ = -0.6;
   let liveHistory = [];
+  let audioCtx = null, lastBeepTime = 0;
 
   const speakerOnSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
   const speakerOffSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+
+  function playAlertBeep(strength) {
+    if (!soundOn) return;
+    const now = Date.now();
+    if (now - lastBeepTime < 140) return;
+    lastBeepTime = now;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = Math.min(1800, 420 + Math.abs(strength) * 10);
+      gain.gain.value = 0.12;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch (e) {}
+  }
 
   function go(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -435,6 +455,14 @@
     if (isPaused) return;
     let v = Math.round((rawVal - baseline) * 10);
     if (v > 130) v = 130; if (v < -130) v = -130;
+
+    // Apply Threshold filter
+    if (Math.abs(v) < threshold) {
+      v = 0;
+    } else {
+      playAlertBeep(v);
+    }
+
     curVal = v;
     updateUI();
   };
@@ -457,6 +485,8 @@
     document.getElementById('liveThreshTxt').textContent = threshold + " / 60";
     document.getElementById('ptThreshTxt').textContent = threshold + " / 60";
     document.getElementById('set-thresh').textContent = threshold;
+    document.getElementById('liveThreshRange').value = threshold;
+    document.getElementById('ptThreshRange').value = threshold;
   }
   function setSeg(group, val) {
     if (group === 'mode') { document.getElementById('mode-auto').classList.toggle('active', val==='auto'); document.getElementById('mode-manual').classList.toggle('active', val==='manual'); }
