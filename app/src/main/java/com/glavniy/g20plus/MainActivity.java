@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -46,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new BleBridge(), "AndroidBLE");
         webView.loadUrl("file:///android_asset/index.html");
 
@@ -83,6 +85,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public class BleBridge {
+        @JavascriptInterface
+        public void showMsg(String msg) {
+            showToast(msg);
+        }
+
         @JavascriptInterface
         public void connectDevice(String macAddress) {
             if (btAdapter == null || !btAdapter.isEnabled()) {
@@ -163,20 +170,11 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
-            // 2. Setup Battery Service (180F / 2A19)
+            // 2. Setup Battery Service (180F / 2A19) - version descriptor only
             BluetoothGattService batteryService = g.getService(BATTERY_SERVICE_UUID);
             if (batteryService != null) {
                 BluetoothGattCharacteristic battChar = batteryService.getCharacteristic(BATTERY_LEVEL_UUID);
                 if (battChar != null) {
-                    g.setCharacteristicNotification(battChar, true);
-                    BluetoothGattDescriptor battDesc = battChar.getDescriptor(CCCD_UUID);
-                    if (battDesc != null) {
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                            battDesc.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
-                            g.writeDescriptor(battDesc);
-                        }, 300);
-                    }
-                    // Read device version descriptor (2901) like Conrad GR-3
                     BluetoothGattDescriptor versionDesc = battChar.getDescriptor(USER_DESC_UUID);
                     if (versionDesc != null) {
                         new Handler(Looper.getMainLooper()).postDelayed(() -> g.readDescriptor(versionDesc), 600);
@@ -194,9 +192,6 @@ public class MainActivity extends AppCompatActivity {
                     value = "1.00";
                 }
                 sendToWeb("window.onBleData && window.onBleData('" + value.replace("'", "") + "')");
-            } else if (BATTERY_LEVEL_UUID.equals(c.getUuid())) {
-                int level = c.getIntValue(BluetoothGattCharacteristic.FORMAT_UINT8, 0);
-                sendToWeb("window.onBleBattery && window.onBleBattery(" + level + ")");
             }
         }
 
