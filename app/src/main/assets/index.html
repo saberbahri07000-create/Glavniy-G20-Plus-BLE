@@ -62,10 +62,10 @@
   /* Live Scan */
   .big-val { text-align: center; font-size: 32px; font-weight: 800; margin: 4px 0 8px; }
   .colorbar-wrap { position: relative; margin: 0 4px 6px; }
-  .colorbar { height: 18px; border-radius: 6px; background: linear-gradient(90deg, #005eff, #00d4ff, #22c55e, #eab308, #ef4444); }
+  .colorbar { height: 18px; border-radius: 6px; background: linear-gradient(90deg, #00148c, #006eff, #0a9128, #eb6e0a, #a00a0a); }
   .colorbar-marker { position: absolute; top: -6px; width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #111; transform: translateX(-50%); left: 50%; transition: left 0.1s; }
   .colorbar-labels { display: flex; justify-content: space-between; font-size: 11px; color: #2563eb; font-weight: 700; margin-top: 2px; }
-  #liveCanvas { width: 100%; height: 290px; background: #16a34a; border-radius: 10px; display: block; margin: 6px 0 12px; }
+  #liveCanvas { width: 100%; height: 290px; background: #0a9128; border-radius: 10px; display: block; margin: 6px 0 12px; }
 
   /* Slider */
   .slider-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
@@ -274,7 +274,7 @@
     <div class="colorbar-wrap">
       <div class="colorbar"></div>
       <div class="colorbar-marker" id="liveMarker"></div>
-      <div class="colorbar-labels"><span>-130</span><span style="color:#16a34a">0</span><span style="color:#dc2626">+130</span></div>
+      <div class="colorbar-labels"><span>-130</span><span style="color:#0a9128">0</span><span style="color:#a00a0a">+130</span></div>
     </div>
     <canvas id="liveCanvas"></canvas>
     <div class="slider-head"><span>THRESHOLD</span><span id="liveThreshTxt">5 / 60</span></div>
@@ -307,7 +307,7 @@
     <div class="gauge-wrap">
       <canvas id="gaugeCanvas" width="270" height="250"></canvas>
       <div class="gauge-val" id="gaugeVal">0</div>
-      <div class="gauge-labels"><span style="color:#2563eb">-130</span><span style="color:#dc2626">+130</span></div>
+      <div class="gauge-labels"><span style="color:#00148c">-130</span><span style="color:#a00a0a">+130</span></div>
     </div>
     <div class="slider-head"><span>THRESHOLD</span><span id="ptThreshTxt">5 / 60</span></div>
     <input type="range" id="ptThreshRange" min="1" max="60" value="5" oninput="setThreshold(this.value)">
@@ -393,6 +393,7 @@
   let tools = { '3d': false, grid: true, num: false, met: false, int: true };
   let rotX = 0.65, rotZ = -0.6;
   let liveHistory = [];
+  let last3DAutoTime = 0;
   let audioCtx = null, lastBeepTime = 0;
 
   const speakerOnSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
@@ -506,6 +507,16 @@
 
     curVal = v;
     updateUI();
+
+    // Auto-fill the next cell in 3D Scan when hardware Scan button sends a reading
+    const v3Screen = document.getElementById('scr-3d-view');
+    if (v3Screen && v3Screen.classList.contains('active')) {
+      const now = Date.now();
+      if (now - last3DAutoTime > 500) {
+        last3DAutoTime = now;
+        add3DPoint();
+      }
+    }
   };
 
   function calibrate() { baseline = rawVal; curVal = 0; updateUI(); notify("Calibrated!"); }
@@ -542,10 +553,20 @@
 
   function valToColor(v) {
     const t = Math.max(0, Math.min(1, (v + 130) / 260));
-    if (t < 0.25) return `rgb(0,${Math.round(94 + (t/0.25)*120)},255)`;
-    if (t < 0.5) return `rgb(0,${Math.round(214 - ((t-0.25)/0.25)*20)},${Math.round(255 - ((t-0.25)/0.25)*190)})`;
-    if (t < 0.75) return `rgb(${Math.round(((t-0.5)/0.25)*240)},200,40)`;
-    return `rgb(239,${Math.round(200 - ((t-0.75)/0.25)*150)},40)`;
+    if (t < 0.25) {
+      const k = t / 0.25;
+      return `rgb(0, ${Math.round(20 + k * 90)}, ${Math.round(140 + k * 115)})`;
+    }
+    if (t < 0.5) {
+      const k = (t - 0.25) / 0.25;
+      return `rgb(${Math.round(k * 10)}, ${Math.round(110 + k * 35)}, ${Math.round(255 - k * 215)})`;
+    }
+    if (t < 0.75) {
+      const k = (t - 0.5) / 0.25;
+      return `rgb(${Math.round(10 + k * 225)}, ${Math.round(145 - k * 35)}, ${Math.round(40 - k * 30)})`;
+    }
+    const k = (t - 0.75) / 0.25;
+    return `rgb(${Math.round(235 - k * 75)}, ${Math.round(110 - k * 100)}, 10)`;
   }
 
   function updateUI() {
@@ -565,14 +586,14 @@
     const c = document.getElementById('liveCanvas');
     const ctx = c.getContext('2d');
     if (c.width !== c.clientWidth) { c.width = c.clientWidth; c.height = c.clientHeight; }
-    ctx.fillStyle = '#16a34a'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#0a9128'; ctx.fillRect(0, 0, c.width, c.height);
     const rowH = Math.max(4, c.height / 60);
     for (let i = 0; i < liveHistory.length; i++) {
       const v = liveHistory[i];
       const grad = ctx.createLinearGradient(0, 0, c.width, 0);
-      grad.addColorStop(0, '#16a34a');
+      grad.addColorStop(0, '#0a9128');
       grad.addColorStop(0.5, valToColor(v));
-      grad.addColorStop(1, '#16a34a');
+      grad.addColorStop(1, '#0a9128');
       ctx.fillStyle = grad;
       ctx.fillRect(0, i * rowH, c.width, rowH + 1);
     }
@@ -644,21 +665,21 @@
           const val = D[idx];
           const px = pad + x * cellW;
           const py = pad + y * cellH;
-          ctx.fillStyle = (val === null || val === undefined) ? '#f3f4f6' : valToColor(val);
+          ctx.fillStyle = (val === null || val === undefined) ? '#e2e8f0' : valToColor(val);
           ctx.fillRect(px, py, cellW, cellH);
           if (tools.grid) {
-            ctx.strokeStyle = '#cbd5e1';
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+            ctx.lineWidth = 1.2;
             ctx.strokeRect(px, py, cellW, cellH);
           }
           if (idx === curIdx && curIdx < D.length) {
             ctx.strokeStyle = '#7c3aed';
-            ctx.lineWidth = 2.5;
-            ctx.strokeRect(px + 1, py + 1, cellW - 2, cellH - 2);
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px + 1.5, py + 1.5, cellW - 3, cellH - 3);
           }
           if (tools.num && val !== null && val !== undefined) {
-            ctx.fillStyle = '#111827';
-            ctx.font = 'bold 10px sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(Math.round(val), px + cellW / 2, py + cellH / 2);
@@ -673,7 +694,7 @@
     const proj = (x, y, z) => {
       const rx = (x - W/2) * Math.cos(rotZ) - (y - H/2) * Math.sin(rotZ);
       const ry = (x - W/2) * Math.sin(rotZ) + (y - H/2) * Math.cos(rotZ);
-      return [cx + rx * scale, cy + (ry * Math.cos(rotX) - z * 0.03 * Math.sin(rotX)) * scale];
+      return [cx + rx * scale, cy + (ry * Math.cos(rotX) - z * 0.065 * Math.sin(rotX)) * scale];
     };
     for (let y = 0; y < H - 1; y++) {
       for (let x = 0; x < W - 1; x++) {
@@ -681,11 +702,11 @@
         const allEmpty = (d1 === null && d2 === null && d3 === null && d4 === null);
         const v1 = d1 || 0, v2 = d2 || 0, v3 = d3 || 0, v4 = d4 || 0;
         const p1 = proj(x, y, v1), p2 = proj(x+1, y, v2), p3 = proj(x+1, y+1, v3), p4 = proj(x, y+1, v4);
-        ctx.fillStyle = allEmpty ? '#f3f4f6' : valToColor((v1+v2+v3+v4)/4);
+        ctx.fillStyle = allEmpty ? '#e2e8f0' : valToColor((v1+v2+v3+v4)/4);
         ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.lineTo(p4[0],p4[1]); ctx.closePath(); ctx.fill();
-        if (tools.grid) { ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 0.8; ctx.stroke(); }
+        if (tools.grid) { ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)'; ctx.lineWidth = 1; ctx.stroke(); }
         if (tools.num && !targetCanvas && d1 !== null) {
-          ctx.fillStyle = '#111'; ctx.font = '8px sans-serif';
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 9px sans-serif';
           ctx.fillText(Math.round(v1), p1[0]-4, p1[1]+3);
         }
       }
