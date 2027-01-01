@@ -99,3 +99,795 @@
 
   /* Bottom Navigation */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: 4px; }
+  .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #111827; font-size: 11px; font-weight: 600; cursor: pointer; width: 20%; }
+  .nav-item.active { color: var(--purple); }
+  .nav-icon { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+
+  <!-- 1. SCAN HOME SCREEN -->
+  <div id="scr-scan" class="screen active">
+    <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:12px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+      <span>Hello, Profile</span>
+    </div>
+    <div class="status-row">
+      <div class="status-pill" onclick="go('scr-devices')">
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
+        <span class="batt-badge">BLE</span>
+      </div>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+
+    <div class="mode-card" onclick="go('scr-3d-settings')">
+      <div class="mode-head">
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="mode-title">3D Scan</div>
+          <div class="mode-desc">It allows you to detect buried objects, structures and anomalies with advanced underground imaging technology.</div>
+        </div>
+      </div>
+      <canvas id="homeWave" style="width:100%;height:86px;margin-top:10px;border-radius:10px;"></canvas>
+    </div>
+
+    <div class="mode-card" onclick="go('scr-live')">
+      <div class="mode-head">
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6a6 6 0 1 0 6 6"/><path d="M12 10a2 2 0 1 0 2 2"/><path d="M12 12L12 4"/></svg>
+        </div>
+        <div>
+          <div class="mode-title">Live Graphic</div>
+          <div class="mode-desc">Shows underground signals live.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-card" onclick="go('scr-point')">
+      <div class="mode-head">
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="mode-title">Point Detection</div>
+          <div class="mode-desc">Measures precisely at your chosen point. Shows the target instantly on the live gauge.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div><strong>Information</strong><br>Keep your device upright during use and take even steps.</div>
+    </div>
+  </div>
+
+  <!-- 2. 3D SCAN SETTINGS -->
+  <div id="scr-3d-settings" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('scr-scan')">‹ Back</button>
+      <div class="topbar-title">3D Scan Settings</div>
+      <div style="width:50px;"></div>
+    </div>
+    <div class="info-banner" style="margin-bottom:10px;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#facc15" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <strong>Don't forget to calibrate!</strong>
+    </div>
+
+    <div class="seg-label">Scan mode:</div>
+    <div class="seg-row">
+      <button class="seg-btn" id="mode-auto" onclick="setSeg('mode','auto')">Automatic <span class="radio-dot"></span></button>
+      <button class="seg-btn active" id="mode-manual" onclick="setSeg('mode','manual')">Manual <span class="radio-dot"></span></button>
+    </div>
+
+    <div class="seg-label">Starting direction:</div>
+    <div class="seg-row">
+      <button class="seg-btn active" id="dir-left" onclick="setSeg('dir','left')">Left <span class="radio-dot"></span></button>
+      <button class="seg-btn" id="dir-right" onclick="setSeg('dir','right')">Right <span class="radio-dot"></span></button>
+    </div>
+
+    <div class="seg-label">Scan type:</div>
+    <div class="seg-row">
+      <button class="seg-btn active" id="type-zigzag" onclick="setSeg('type','zigzag')">Zigzag <span class="radio-dot"></span></button>
+      <button class="seg-btn" id="type-parallel" onclick="setSeg('type','parallel')">Parallel <span class="radio-dot"></span></button>
+    </div>
+
+    <div class="seg-row" style="margin-top:12px;">
+      <div style="flex:1">
+        <div class="seg-label" style="margin-top:0">Width:</div>
+        <div class="counter-box">
+          <button onclick="chgDim('w',-1)">-</button><span id="dim-w">10</span><button onclick="chgDim('w',1)">+</button>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="seg-label" style="margin-top:0">Height:</div>
+        <div class="counter-box">
+          <button onclick="chgDim('h',-1)">-</button><span id="dim-h">10</span><button onclick="chgDim('h',1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="seg-label">Threshold:</div>
+    <div class="counter-box">
+      <button onclick="chgThresh(-1)">-</button><span id="set-thresh">5</span><button onclick="chgThresh(1)">+</button>
+    </div>
+
+    <button class="btn-outline btn-full" onclick="calibrate()">🎚 Calibrate</button>
+    <button class="btn-grad btn-full" onclick="start3DScan()">Start Scan</button>
+  </div>
+
+  <!-- 3. 3D VIEW -->
+  <div id="scr-3d-view" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('scr-3d-settings')">‹ Back</button>
+      <div class="topbar-title">3D View</div>
+      <div style="width:50px;"></div>
+    </div>
+    <canvas id="view3dCanvas"></canvas>
+    <div class="tool-bar">
+      <button class="tool-btn" id="tb-3d" onclick="toggle3DTool('3d')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>3D
+      </button>
+      <button class="tool-btn active" id="tb-grid" onclick="toggle3DTool('grid')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>Grill
+      </button>
+      <button class="tool-btn" id="tb-num" onclick="toggle3DTool('num')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>Numeric
+      </button>
+      <button class="tool-btn" id="tb-met" onclick="toggle3DTool('met')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/></svg>Metric
+      </button>
+      <button class="tool-btn active" id="tb-int" onclick="toggle3DTool('int')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 22 22 22 12 2"/></svg>Interpol
+      </button>
+    </div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="undo3DPoint()">↶ Undo</button>
+      <button class="btn-outline" onclick="saveCurrentRecord()">Save</button>
+      <button class="btn-grad" onclick="add3DPoint()">+ Pulse</button>
+    </div>
+  </div>
+
+  <!-- 4. LIVE SCAN -->
+  <div id="scr-live" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('scr-scan')">‹ Back</button>
+      <div class="topbar-title">Live Scan</div>
+      <div style="width:50px;"></div>
+    </div>
+    <div class="status-row">
+      <div class="status-pill" onclick="go('scr-devices')">
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
+        <span class="batt-badge">BLE</span>
+      </div>
+      <button class="sound-btn" title="Calibrate" onclick="calibrate()">🎚</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+    <div class="big-val" id="liveVal">0</div>
+    <div class="colorbar-wrap">
+      <div class="colorbar"></div>
+      <div class="colorbar-marker" id="liveMarker"></div>
+      <div class="colorbar-labels"><span>-130</span><span style="color:#00cd1e">0</span><span style="color:#ff0a00">+130</span></div>
+    </div>
+    <canvas id="liveCanvas"></canvas>
+    <div class="slider-head"><span>THRESHOLD</span><span id="liveThreshTxt">5 / 60</span></div>
+    <input type="range" id="liveThreshRange" min="1" max="60" value="5" oninput="setThreshold(this.value)">
+    <div class="btn-row">
+      <button class="btn-outline" onclick="resetLive()">↻ Reset</button>
+      <button class="btn-grad" id="liveStopBtn" onclick="togglePause()">⏸ Stop</button>
+    </div>
+  </div>
+
+  <!-- 5. POINT DETECTION -->
+  <div id="scr-point" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('scr-scan')">‹ Back</button>
+      <div class="topbar-title">Point Detection</div>
+      <div style="width:50px;"></div>
+    </div>
+    <div class="status-row">
+      <div class="status-pill" onclick="go('scr-devices')">
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
+        <span class="batt-badge">BLE</span>
+      </div>
+      <button class="sound-btn" title="Calibrate" onclick="calibrate()">🎚</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+    <div class="gauge-wrap">
+      <canvas id="gaugeCanvas" width="270" height="250"></canvas>
+      <div class="gauge-val" id="gaugeVal">0</div>
+      <div class="gauge-labels"><span style="color:#0046ff">-130</span><span style="color:#ff0a00">+130</span></div>
+    </div>
+    <div class="slider-head"><span>THRESHOLD</span><span id="ptThreshTxt">5 / 60</span></div>
+    <input type="range" id="ptThreshRange" min="1" max="60" value="5" oninput="setThreshold(this.value)">
+    <div class="btn-row">
+      <button class="btn-outline" onclick="resetLive()">↻ Reset</button>
+      <button class="btn-grad" id="ptStopBtn" onclick="togglePause()">⏸ Stop</button>
+    </div>
+  </div>
+
+  <!-- 6. RECORDS -->
+  <div id="scr-records" class="screen">
+    <div class="topbar">
+      <div style="width:50px;"></div>
+      <div class="topbar-title">Records</div>
+      <div style="width:50px;"></div>
+    </div>
+    <div class="rec-grid" id="recGrid"></div>
+  </div>
+
+  <!-- 7. DEVICES -->
+  <div id="scr-devices" class="screen">
+    <div class="topbar">
+      <button class="back-btn" onclick="go('scr-scan')">‹ Back</button>
+      <div class="topbar-title">Devices</div>
+      <div style="width:50px;"></div>
+    </div>
+    <div class="status-row">
+      <div class="status-pill">
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: Glavniy g20-Plus</span>
+        </div>
+      </div>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+    <div style="background:#fff;border-radius:16px;padding:14px;">
+      <div style="font-weight:700;font-size:15px;margin-bottom:8px;">Paired Bluetooth LE Device</div>
+      <div class="dev-card" style="margin-top:0;border:1px solid var(--border);">
+        <div>
+          <div style="font-weight:700;font-size:15px;">Glavniy g20-Plus</div>
+          <div style="font-size:12px;color:var(--muted);">8C:AA:B5:30:E8:C2</div>
+        </div>
+        <button class="dev-btn" id="connectBtn" onclick="toggleBleConnect()">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. PROFILE & SETTINGS -->
+  <div id="scr-profile" class="screen">
+    <div class="topbar"><div class="topbar-title">Profile</div></div>
+    <div class="mode-card"><strong>GLAVNIY G20-Plus</strong><br><span class="mode-desc">FLC100 BLE Underground Imaging</span></div>
+  </div>
+  <div id="scr-settings" class="screen">
+    <div class="topbar"><div class="topbar-title">Settings</div></div>
+    <div class="mode-card" onclick="calibrate()"><strong>Zero Calibration</strong><br><span class="mode-desc">Reset baseline to current sensor reading.</span></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-item" id="nav-profile" onclick="go('scr-profile')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>Profile
+    </button>
+    <button class="nav-item" id="nav-records" onclick="go('scr-records')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>Records
+    </button>
+    <button class="nav-item active" id="nav-scan" onclick="go('scr-scan')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Scan
+    </button>
+    <button class="nav-item" id="nav-devices" onclick="go('scr-devices')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></span>Devices
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="go('scr-settings')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings
+    </button>
+  </div>
+
+<script>
+  let isConnected = false, isPaused = false, soundOn = true;
+  let baseline = null, rawVal = 0, curVal = 0, threshold = 5;
+  let scanMode = 'manual', scanDir = 'left', scanType = 'zigzag';
+  let scanW = 10, scanH = 10, gridData = [], scanOrder = [], curIdx = 0;
+  let tools = { '3d': false, grid: true, num: false, met: false, int: true };
+  let rotX = 0.65, rotZ = -0.6;
+  let liveHistory = [];
+  let last3DAutoTime = 0;
+  let audioCtx = null, lastBeepTime = 0;
+
+  const speakerOnSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  const speakerOffSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+
+  function notify(msg) {
+    if (window.AndroidBLE && window.AndroidBLE.showMsg) {
+      window.AndroidBLE.showMsg(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
+  function playAlertBeep(strength) {
+    if (!soundOn) return;
+    const now = Date.now();
+    if (now - lastBeepTime < 140) return;
+    lastBeepTime = now;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = Math.min(1800, 420 + Math.abs(strength) * 10);
+      gain.gain.value = 0.12;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.08);
+    } catch (e) {}
+  }
+
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    if (id.includes('scan') || id.includes('3d') || id === 'scr-live' || id === 'scr-point') {
+      document.getElementById('nav-scan').classList.add('active');
+    }
+    if (id === 'scr-records') {
+      document.getElementById('nav-records').classList.add('active');
+      renderRecords();
+    }
+    if (id === 'scr-devices') document.getElementById('nav-devices').classList.add('active');
+    if (id === 'scr-profile') document.getElementById('nav-profile').classList.add('active');
+    if (id === 'scr-settings') document.getElementById('nav-settings').classList.add('active');
+
+    if (id === 'scr-live' || id === 'scr-point') {
+      isPaused = false;
+      const liveBtn = document.getElementById('liveStopBtn');
+      const ptBtn = document.getElementById('ptStopBtn');
+      if (liveBtn) liveBtn.textContent = "⏸ Stop";
+      if (ptBtn) ptBtn.textContent = "⏸ Stop";
+      if (id === 'scr-live') drawLive();
+      if (id === 'scr-point') drawGauge(curVal);
+    }
+
+    if (id === 'scr-3d-view') draw3D();
+  }
+
+  function toggleBleConnect() {
+    if (window.AndroidBLE) {
+      if (!isConnected) window.AndroidBLE.connectDevice("8C:AA:B5:30:E8:C2");
+      else window.AndroidBLE.disconnect();
+    } else {
+      window.onBleStatus(isConnected ? 'disconnected' : 'connected');
+    }
+  }
+
+  window.onBleStatus = function(status) {
+    isConnected = (status === 'connected');
+    document.querySelectorAll('.conn-text').forEach(el => {
+      el.textContent = isConnected ? "Connected: G20" : "Disconnected: G20";
+    });
+    const btn = document.getElementById('connectBtn');
+    if (btn) btn.textContent = isConnected ? "Disconnect" : "Connect";
+  };
+
+  window.onBleData = function(str) {
+    if (String(str).trim() === '0.00') str = '1.00';
+    const n = parseFloat(str);
+    if (isNaN(n)) return;
+    rawVal = n;
+
+    if (baseline === null) baseline = rawVal;
+    if (isPaused) return;
+
+    let v = Math.round((rawVal - baseline) * 1.5);
+    if (v > 130) v = 130; if (v < -130) v = -130;
+
+    if (Math.abs(v) < threshold) {
+      v = 0;
+    } else {
+      playAlertBeep(v);
+    }
+
+    curVal = v;
+    updateUI();
+
+    const v3Screen = document.getElementById('scr-3d-view');
+    if (v3Screen && v3Screen.classList.contains('active')) {
+      const now = Date.now();
+      if (now - last3DAutoTime > 500) {
+        last3DAutoTime = now;
+        add3DPoint();
+      }
+    }
+  };
+
+  function calibrate() { baseline = rawVal; curVal = 0; updateUI(); notify("Calibrated!"); }
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.querySelectorAll('.sound-icon').forEach(svg => {
+      svg.innerHTML = soundOn ? speakerOnSvg : speakerOffSvg;
+    });
+  }
+  function togglePause() {
+    isPaused = !isPaused;
+    const t = isPaused ? "▶ Start" : "⏸ Stop";
+    document.getElementById('liveStopBtn').textContent = t;
+    document.getElementById('ptStopBtn').textContent = t;
+  }
+  function setThreshold(v) {
+    threshold = parseInt(v);
+    document.getElementById('liveThreshTxt').textContent = threshold + " / 60";
+    document.getElementById('ptThreshTxt').textContent = threshold + " / 60";
+    document.getElementById('set-thresh').textContent = threshold;
+    document.getElementById('liveThreshRange').value = threshold;
+    document.getElementById('ptThreshRange').value = threshold;
+  }
+  function setSeg(group, val) {
+    if (group === 'mode') {
+      scanMode = val;
+      document.getElementById('mode-auto').classList.toggle('active', val === 'auto');
+      document.getElementById('mode-manual').classList.toggle('active', val === 'manual');
+    }
+    if (group === 'dir') {
+      scanDir = val;
+      document.getElementById('dir-left').classList.toggle('active', val === 'left');
+      document.getElementById('dir-right').classList.toggle('active', val === 'right');
+    }
+    if (group === 'type') {
+      scanType = val;
+      document.getElementById('type-zigzag').classList.toggle('active', val === 'zigzag');
+      document.getElementById('type-parallel').classList.toggle('active', val === 'parallel');
+    }
+  }
+  function chgDim(axis, d) {
+    if (axis === 'w') { scanW = Math.max(4, Math.min(20, scanW + d)); document.getElementById('dim-w').textContent = scanW; }
+    else { scanH = Math.max(4, Math.min(20, scanH + d)); document.getElementById('dim-h').textContent = scanH; }
+  }
+  function chgThresh(d) { setThreshold(Math.max(1, Math.min(60, threshold + d))); }
+
+  function buildScanOrder() {
+    scanOrder = [];
+    for (let y = 0; y < scanH; y++) {
+      const reverseRow = (scanType === 'zigzag')
+        ? (scanDir === 'left' ? (y % 2 === 1) : (y % 2 === 0))
+        : (scanDir === 'right');
+      if (!reverseRow) {
+        for (let x = 0; x < scanW; x++) scanOrder.push(y * scanW + x);
+      } else {
+        for (let x = scanW - 1; x >= 0; x--) scanOrder.push(y * scanW + x);
+      }
+    }
+  }
+
+  function valToColor(v) {
+    const t = Math.max(0, Math.min(1, (v + 130) / 260));
+    if (t < 0.25) {
+      const k = t / 0.25;
+      return `rgb(0, ${Math.round(70 + k * 155)}, 255)`;
+    }
+    if (t < 0.5) {
+      const k = (t - 0.25) / 0.25;
+      return `rgb(0, ${Math.round(225 - k * 20)}, ${Math.round(255 - k * 225)})`;
+    }
+    if (t < 0.72) {
+      const k = (t - 0.5) / 0.22;
+      return `rgb(${Math.round(k * 255)}, ${Math.round(205 + k * 35)}, ${Math.round(30 - k * 30)})`;
+    }
+    if (t < 0.88) {
+      const k = (t - 0.72) / 0.16;
+      return `rgb(255, ${Math.round(240 - k * 120)}, 0)`;
+    }
+    const k = (t - 0.88) / 0.12;
+    return `rgb(255, ${Math.round(120 - k * 110)}, 0)`;
+  }
+
+  function sampleSmooth(D, W, H, gx, gy) {
+    const x0 = Math.max(0, Math.min(W - 1, Math.floor(gx)));
+    const y0 = Math.max(0, Math.min(H - 1, Math.floor(gy)));
+    const x1 = Math.max(0, Math.min(W - 1, x0 + 1));
+    const y1 = Math.max(0, Math.min(H - 1, y0 + 1));
+    const fx = gx - x0;
+    const fy = gy - y0;
+    const v00 = D[y0 * W + x0] || 0;
+    const v10 = D[y0 * W + x1] || 0;
+    const v01 = D[y1 * W + x0] || 0;
+    const v11 = D[y1 * W + x1] || 0;
+    const top = v00 * (1 - fx) + v10 * fx;
+    const bot = v01 * (1 - fx) + v11 * fx;
+    return top * (1 - fy) + bot * fy;
+  }
+
+  function updateUI() {
+    document.getElementById('liveVal').textContent = curVal;
+    document.getElementById('gaugeVal').textContent = curVal;
+    const pct = ((curVal + 130) / 260) * 100;
+    document.getElementById('liveMarker').style.left = pct + '%';
+    liveHistory.unshift(curVal);
+    if (liveHistory.length > 60) liveHistory.pop();
+    drawLive();
+    drawGauge(curVal);
+  }
+
+  function resetLive() { liveHistory = []; curVal = 0; updateUI(); }
+
+  function drawLive() {
+    const c = document.getElementById('liveCanvas');
+    const ctx = c.getContext('2d');
+    if (c.width !== c.clientWidth) { c.width = c.clientWidth; c.height = c.clientHeight; }
+    ctx.fillStyle = '#00cd1e'; ctx.fillRect(0, 0, c.width, c.height);
+    const rowH = Math.max(4, c.height / 60);
+    for (let i = 0; i < liveHistory.length; i++) {
+      const v = liveHistory[i];
+      const grad = ctx.createLinearGradient(0, 0, c.width, 0);
+      grad.addColorStop(0, '#00cd1e');
+      grad.addColorStop(0.5, valToColor(v));
+      grad.addColorStop(1, '#00cd1e');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, i * rowH, c.width, rowH + 1);
+    }
+  }
+
+  function drawGauge(v) {
+    const c = document.getElementById('gaugeCanvas');
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    const cx = 135, cy = 128, r = 104;
+    const ticks = 60;
+    for (let i = 0; i <= ticks; i++) {
+      const ang = Math.PI * 0.78 + (i / ticks) * (Math.PI * 1.44);
+      const valAt = -130 + (i / ticks) * 260;
+      ctx.strokeStyle = valToColor(valAt);
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang)*(r-10), cy + Math.sin(ang)*(r-10));
+      ctx.lineTo(cx + Math.cos(ang)*r, cy + Math.sin(ang)*r);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.arc(cx, cy, 74, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    const pAng = Math.PI * 0.78 + ((v + 130) / 260) * (Math.PI * 1.44);
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(pAng)*86, cy + Math.sin(pAng)*86);
+    ctx.lineTo(cx + Math.cos(pAng-0.12)*72, cy + Math.sin(pAng-0.12)*72);
+    ctx.lineTo(cx + Math.cos(pAng+0.12)*72, cy + Math.sin(pAng+0.12)*72);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function start3DScan() {
+    gridData = Array(scanW * scanH).fill(null);
+    buildScanOrder();
+    curIdx = 0;
+    tools['3d'] = false;
+    tools['grid'] = true;
+    document.getElementById('tb-3d').classList.remove('active');
+    document.getElementById('tb-grid').classList.add('active');
+    go('scr-3d-view');
+  }
+  function add3DPoint() {
+    if (curIdx >= scanOrder.length) return;
+    const cellIdx = scanOrder[curIdx++];
+    gridData[cellIdx] = curVal;
+    draw3D();
+  }
+  function undo3DPoint() {
+    if (curIdx <= 0) return;
+    curIdx--;
+    const cellIdx = scanOrder[curIdx];
+    gridData[cellIdx] = null;
+    draw3D();
+  }
+  function toggle3DTool(k) {
+    tools[k] = !tools[k];
+    document.getElementById('tb-' + k).classList.toggle('active', tools[k]);
+    draw3D();
+  }
+
+  function draw3D(targetCanvas, dataArr, wCount, hCount) {
+    const c = targetCanvas || document.getElementById('view3dCanvas');
+    const ctx = c.getContext('2d');
+    if (c.width !== c.clientWidth || c.height !== c.clientHeight) {
+      c.width = c.clientWidth; c.height = c.clientHeight;
+    }
+    ctx.clearRect(0, 0, c.width, c.height);
+    const W = wCount || scanW, H = hCount || scanH, D = dataArr || gridData;
+    const activeCell = (!targetCanvas && curIdx < scanOrder.length) ? scanOrder[curIdx] : -1;
+
+    // 2D flat grid mode
+    if (!targetCanvas && !tools['3d']) {
+      const pad = 10;
+      const cellW = (c.width - pad * 2) / W;
+      const cellH = (c.height - pad * 2) / H;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          const val = D[idx];
+          const px = pad + x * cellW;
+          const py = pad + y * cellH;
+          ctx.fillStyle = (val === null || val === undefined) ? '#e2e8f0' : valToColor(val);
+          ctx.fillRect(px, py, cellW + 0.5, cellH + 0.5);
+          if (tools.grid) {
+            ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px, py, cellW, cellH);
+          }
+          if (idx === activeCell) {
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px + 1.5, py + 1.5, cellW - 3, cellH - 3);
+          }
+          if (tools.num && val !== null && val !== undefined) {
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Math.round(val), px + cellW / 2, py + cellH / 2);
+          }
+        }
+      }
+      return;
+    }
+
+    // 3D smooth surface mode
+    const sub = (!targetCanvas && tools.int) ? 3 : 1;
+    const sW = (W - 1) * sub;
+    const sH = (H - 1) * sub;
+    const cx = c.width / 2, cy = c.height / 2 + 10;
+    const scale = Math.min(c.width, c.height) / (Math.max(W, H) * 1.55);
+    const proj = (x, y, z) => {
+      const rx = (x - (W - 1) / 2) * Math.cos(rotZ) - (y - (H - 1) / 2) * Math.sin(rotZ);
+      const ry = (x - (W - 1) / 2) * Math.sin(rotZ) + (y - (H - 1) / 2) * Math.cos(rotZ);
+      return [cx + rx * scale, cy + (ry * Math.cos(rotX) - z * 0.045 * Math.sin(rotX)) * scale];
+    };
+
+    for (let sy = 0; sy < sH; sy++) {
+      for (let sx = 0; sx < sW; sx++) {
+        const gx0 = sx / sub, gy0 = sy / sub;
+        const gx1 = (sx + 1) / sub, gy1 = (sy + 1) / sub;
+        const v1 = sampleSmooth(D, W, H, gx0, gy0);
+        const v2 = sampleSmooth(D, W, H, gx1, gy0);
+        const v3 = sampleSmooth(D, W, H, gx1, gy1);
+        const v4 = sampleSmooth(D, W, H, gx0, gy1);
+        const p1 = proj(gx0, gy0, v1), p2 = proj(gx1, gy0, v2);
+        const p3 = proj(gx1, gy1, v3), p4 = proj(gx0, gy1, v4);
+        ctx.fillStyle = valToColor((v1 + v2 + v3 + v4) / 4);
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+        ctx.lineTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]);
+        ctx.closePath(); ctx.fill();
+        if (tools.grid && (sx % sub === 0 || sy % sub === 0)) {
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Metric bounding frame & axis labels
+    if (!targetCanvas && tools.met) {
+      const b1 = proj(0, 0, 0), b2 = proj(W - 1, 0, 0), b3 = proj(W - 1, H - 1, 0), b4 = proj(0, H - 1, 0);
+      ctx.strokeStyle = 'rgba(17, 24, 39, 0.55)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]);
+      ctx.lineTo(b3[0], b3[1]); ctx.lineTo(b4[0], b4[1]);
+      ctx.closePath(); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', b1[0], b1[1] - 4);
+      ctx.fillText((W * 30) + 'cm', b2[0], b2[1] - 4);
+      ctx.fillText((H * 30) + 'cm', b4[0], b4[1] + 12);
+    }
+  }
+
+  let drag = null;
+  const v3 = document.getElementById('view3dCanvas');
+  v3.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; });
+  v3.addEventListener('pointermove', e => {
+    if (!drag || !tools['3d']) return;
+    rotZ += (e.clientX - drag.x) * 0.01;
+    rotX = Math.max(0.1, Math.min(1.4, rotX + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY };
+    draw3D();
+  });
+  window.addEventListener('pointerup', () => drag = null);
+
+  function saveCurrentRecord() {
+    try {
+      const recs = JSON.parse(localStorage.getItem('g20_recs') || '[]');
+      recs.unshift({
+        name: "Scan_" + (recs.length + 1),
+        date: new Date().toLocaleString(),
+        w: scanW,
+        h: scanH,
+        data: gridData.slice()
+      });
+      localStorage.setItem('g20_recs', JSON.stringify(recs));
+      notify("Saved to Records!");
+    } catch (e) {
+      notify("Save error: " + e.message);
+    }
+  }
+
+  function deleteRecord(idx, ev) {
+    ev.stopPropagation();
+    const recs = JSON.parse(localStorage.getItem('g20_recs') || '[]');
+    recs.splice(idx, 1);
+    localStorage.setItem('g20_recs', JSON.stringify(recs));
+    renderRecords();
+  }
+
+  function renderRecords() {
+    const grid = document.getElementById('recGrid');
+    const recs = JSON.parse(localStorage.getItem('g20_recs') || '[]');
+    grid.innerHTML = recs.length ? '' : '<div style="color:#6b7280;font-size:13px;">No saved scans yet.</div>';
+    recs.forEach((r, idx) => {
+      const card = document.createElement('div'); card.className = 'rec-card';
+      card.innerHTML = `<button class="rec-del" onclick="deleteRecord(${idx}, event)">×</button><canvas class="rec-thumb" id="rt-${idx}"></canvas><div class="rec-name">${r.name}</div><div class="rec-date">${r.date}</div>`;
+      card.onclick = () => { scanW = r.w; scanH = r.h; gridData = r.data; buildScanOrder(); curIdx = scanOrder.length; go('scr-3d-view'); };
+      grid.appendChild(card);
+      setTimeout(() => draw3D(document.getElementById('rt-' + idx), r.data, r.w, r.h), 10);
+    });
+  }
+
+  // Colored 3D wireframe mesh on home card
+  (function(){
+    const c = document.getElementById('homeWave');
+    c.width = 320; c.height = 86;
+    const ctx = c.getContext('2d');
+    const cols = 30, rows = 10;
+    const pts = [];
+    for (let y = 0; y <= rows; y++) {
+      const row = [];
+      for (let x = 0; x <= cols; x++) {
+        const nx = (x / cols) * 320;
+        const ny = 14 + (y / rows) * 66;
+        const redPeak = Math.exp(-(Math.pow((x - 22)/3.5, 2) + Math.pow((y - 4)/2.5, 2))) * 26;
+        const greenPeak = Math.exp(-(Math.pow((x - 10)/4.0, 2) + Math.pow((y - 6)/2.8, 2))) * 12;
+        row.push([nx, ny - redPeak - greenPeak, redPeak - greenPeak]);
+      }
+      pts.push(row);
+    }
+    const g1 = ctx.createRadialGradient(235, 36, 4, 235, 36, 45);
+    g1.addColorStop(0, 'rgba(239,68,68,0.28)'); g1.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, 320, 86);
+    const g2 = ctx.createRadialGradient(110, 52, 4, 110, 52, 45);
+    g2.addColorStop(0, 'rgba(34,197,94,0.24)'); g2.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, 320, 86);
+    ctx.strokeStyle = 'rgba(71,85,105,0.48)'; ctx.lineWidth = 0.7;
+    for (let y = 0; y <= rows; y++) {
+      ctx.beginPath();
+      for (let x = 0; x <= cols; x++) {
+        const p = pts[y][x];
+        if (x === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+    for (let x = 0; x <= cols; x++) {
+      ctx.beginPath();
+      for (let y = 0; y <= rows; y++) {
+        const p = pts[y][x];
+        if (y === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+  })();
+
+  drawGauge(0);
+</script>
+</body>
+</html>
