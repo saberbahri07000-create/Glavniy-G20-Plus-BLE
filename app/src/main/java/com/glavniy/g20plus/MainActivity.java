@@ -25,10 +25,14 @@ public class MainActivity extends AppCompatActivity {
     private BluetoothGatt gatt;
     private BluetoothGattCharacteristic rxChar;
 
-    private static final UUID SERVICE_UUID = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
-    private static final UUID RX_UUID      = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
-    private static final UUID TX_UUID      = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
-    private static final UUID CCCD_UUID    = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    // Conrad GR-3 (Nordic UART + Battery Service) UUIDs
+    private static final UUID SERVICE_UUID         = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID RX_UUID              = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID TX_UUID              = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final UUID BATTERY_SERVICE_UUID = UUID.fromString("0000180f-0000-1000-8000-00805f9b34fb");
+    private static final UUID BATTERY_LEVEL_UUID   = UUID.fromString("00002a19-0000-1000-8000-00805f9b34fb");
+    private static final UUID CCCD_UUID            = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
+    private static final UUID USER_DESC_UUID       = UUID.fromString("00002901-0000-1000-8000-00805f9b34fb");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -142,6 +146,7 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void onServicesDiscovered(BluetoothGatt g, int status) {
+            // 1. Setup Nordic UART Service (Sensor Data)
             BluetoothGattService service = g.getService(SERVICE_UUID);
             if (service == null) {
                 showToast("Service UUID not found");
@@ -157,15 +162,50 @@ public class MainActivity extends AppCompatActivity {
                     g.writeDescriptor(desc);
                 }
             }
+
+            // 2. Setup Battery Service (180F / 2A19)
+            BluetoothGattService batteryService = g.getService(BATTERY_SERVICE_UUID);
+            if (batteryService != null) {
+                BluetoothGattCharacteristic battChar = batteryService.getCharacteristic(BATTERY_LEVEL_UUID);
+                if (battChar != null) {
+                    g.setCharacteristicNotification(battChar, true);
+                    BluetoothGattDescriptor battDesc = battChar.getDescriptor(CCCD_UUID);
+                    if (battDesc != null) {
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                            battDesc.setValue(BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                            g.writeDescriptor(battDesc);
+                        }, 300);
+                    }
+                    // Read device version descriptor (2901) like Conrad GR-3
+                    BluetoothGattDescriptor versionDesc = battChar.getDescriptor(USER_DESC_UUID);
+                    if (versionDesc != null) {
+                        new Handler(Looper.getMainLooper()).postDelayed(() -> g.readDescriptor(versionDesc), 600);
+                    }
+                }
+            }
         }
 
         @Override
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
             if (TX_UUID.equals(c.getUuid())) {
                 String value = new String(c.getValue(), StandardCharsets.UTF_8).trim();
+                // Conrad GR-3 quirk: convert '0.00' to '1.00'
+                if ("0.00".equals(value)) {
+                    value = "1.00";
+                }
                 sendToWeb("window.onBleData && window.onBleData('" + value.replace("'", "") + "')");
+            } else if (BATTERY_LEVEL_UUID.equals(c.getUuid())) {
+                int level = c.getIntValue(BluetoothGattCharacteristic.FORMAT_UINT8, 0);
+                sendToWeb("window.onBleBattery && window.onBleBattery(" + level + ")");
+            }
+        }
+
+        @Override
+        public void onDescriptorRead(BluetoothGatt g, BluetoothGattDescriptor descriptor, int status) {
+            if (status == BluetoothGatt.GATT_SUCCESS && USER_DESC_UUID.equals(descriptor.getUuid())) {
+                String version = new String(descriptor.getValue(), StandardCharsets.UTF_8).trim();
+                sendToWeb("window.onBleVersion && window.onBleVersion('" + version.replace("'", "") + "')");
             }
         }
     };
 }
-
