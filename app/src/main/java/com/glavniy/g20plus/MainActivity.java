@@ -1,7 +1,10 @@
 package com.glavniy.g20plus;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.bluetooth.*;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -9,7 +12,9 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
@@ -28,6 +33,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        requestBlePermissions();
+
         webView = new WebView(this);
         setContentView(webView);
 
@@ -39,7 +46,32 @@ public class MainActivity extends AppCompatActivity {
         webView.loadUrl("file:///android_asset/index.html");
 
         BluetoothManager manager = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
-        btAdapter = manager.getAdapter();
+        if (manager != null) {
+            btAdapter = manager.getAdapter();
+        }
+    }
+
+    private void requestBlePermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{
+                        Manifest.permission.BLUETOOTH_CONNECT,
+                        Manifest.permission.BLUETOOTH_SCAN
+                }, 101);
+            }
+        } else {
+            if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this, new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                }, 102);
+            }
+        }
+    }
+
+    private void showToast(String msg) {
+        new Handler(Looper.getMainLooper()).post(() ->
+                Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()
+        );
     }
 
     private void sendToWeb(String js) {
@@ -49,10 +81,31 @@ public class MainActivity extends AppCompatActivity {
     public class BleBridge {
         @JavascriptInterface
         public void connectDevice(String macAddress) {
-            if (btAdapter == null) return;
-            BluetoothDevice device = btAdapter.getRemoteDevice(macAddress);
-            if (gatt != null) gatt.close();
-            gatt = device.connectGatt(MainActivity.this, false, gattCallback);
+            if (btAdapter == null || !btAdapter.isEnabled()) {
+                showToast("Bluetooth is off");
+                return;
+            }
+            if (macAddress == null || macAddress.isEmpty()) {
+                showToast("Invalid MAC address");
+                return;
+            }
+            showToast("Connecting to " + macAddress + "...");
+            new Handler(Looper.getMainLooper()).post(() -> {
+                try {
+                    BluetoothDevice device = btAdapter.getRemoteDevice(macAddress.trim());
+                    if (gatt != null) {
+                        gatt.close();
+                        gatt = null;
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        gatt = device.connectGatt(MainActivity.this, false, gattCallback, BluetoothDevice.TRANSPORT_LE);
+                    } else {
+                        gatt = device.connectGatt(MainActivity.this, false, gattCallback);
+                    }
+                } catch (Exception e) {
+                    showToast("Error: " + e.getMessage());
+                }
+            });
         }
 
         @JavascriptInterface
@@ -78,9 +131,11 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
+                showToast("Connected!");
                 sendToWeb("window.onBleStatus && window.onBleStatus('connected')");
                 g.discoverServices();
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                showToast("Disconnected (status: " + status + ")");
                 sendToWeb("window.onBleStatus && window.onBleStatus('disconnected')");
             }
         }
@@ -88,7 +143,10 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void onServicesDiscovered(BluetoothGatt g, int status) {
             BluetoothGattService service = g.getService(SERVICE_UUID);
-            if (service == null) return;
+            if (service == null) {
+                showToast("Service UUID not found");
+                return;
+            }
             rxChar = service.getCharacteristic(RX_UUID);
             BluetoothGattCharacteristic txChar = service.getCharacteristic(TX_UUID);
             if (txChar != null) {
@@ -110,3 +168,4 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 }
+a
