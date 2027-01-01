@@ -79,7 +79,7 @@
   .gauge-labels { width: 180px; display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-top: -22px; }
 
   /* 3D View */
-  #view3dCanvas { width: 100%; height: 320px; background: transparent; border-radius: 12px; display: block; touch-action: none; }
+  #view3dCanvas { width: 100%; height: 320px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; display: block; touch-action: none; }
   .tool-bar { display: flex; justify-content: space-around; background: #fff; border-radius: 16px; padding: 10px 6px; margin: 8px 0 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
   .tool-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 10px; }
   .tool-btn.active { color: var(--purple); background: #f3e8ff; }
@@ -214,7 +214,7 @@
     </div>
     <canvas id="view3dCanvas"></canvas>
     <div class="tool-bar">
-      <button class="tool-btn active" id="tb-3d" onclick="toggle3DTool('3d')"><span>🔄</span>3D</button>
+      <button class="tool-btn" id="tb-3d" onclick="toggle3DTool('3d')"><span>🔄</span>3D</button>
       <button class="tool-btn active" id="tb-grid" onclick="toggle3DTool('grid')"><span>#</span>Grill</button>
       <button class="tool-btn" id="tb-num" onclick="toggle3DTool('num')"><span>🔢</span>Numeric</button>
       <button class="tool-btn" id="tb-met" onclick="toggle3DTool('met')"><span>📏</span>Metric</button>
@@ -340,7 +340,7 @@
   let isConnected = false, isPaused = false, soundOn = true;
   let baseline = 0, rawVal = 0, curVal = 0, threshold = 10;
   let scanW = 10, scanH = 10, gridData = [], curIdx = 0;
-  let tools = { '3d': true, grid: true, num: false, met: false, int: true };
+  let tools = { '3d': false, grid: true, num: false, met: false, int: true };
   let rotX = 0.65, rotZ = -0.6;
   let liveHistory = [];
 
@@ -479,8 +479,12 @@
   }
 
   function start3DScan() {
-    gridData = Array(scanW * scanH).fill(0);
+    gridData = Array(scanW * scanH).fill(null);
     curIdx = 0;
+    tools['3d'] = false;
+    tools['grid'] = true;
+    document.getElementById('tb-3d').classList.remove('active');
+    document.getElementById('tb-grid').classList.add('active');
     go('scr-3d-view');
   }
   function add3DPoint() {
@@ -500,6 +504,47 @@
     if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth; c.height = c.clientHeight; }
     ctx.clearRect(0, 0, c.width, c.height);
     const W = wCount || scanW, H = hCount || scanH, D = dataArr || gridData;
+
+    // 2D Flat Grid View (empty cells until scanned)
+    if (!targetCanvas && !tools['3d']) {
+      const pad = 10;
+      const cellW = (c.width - pad * 2) / W;
+      const cellH = (c.height - pad * 2) / H;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          const val = D[idx];
+          const px = pad + x * cellW;
+          const py = pad + y * cellH;
+          if (val === null || val === undefined) {
+            ctx.fillStyle = '#f3f4f6';
+          } else {
+            ctx.fillStyle = valToColor(val);
+          }
+          ctx.fillRect(px, py, cellW, cellH);
+          if (tools.grid) {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px, py, cellW, cellH);
+          }
+          if (idx === curIdx && curIdx < D.length) {
+            ctx.strokeStyle = '#7c3aed';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(px + 1, py + 1, cellW - 2, cellH - 2);
+          }
+          if (tools.num && val !== null && val !== undefined) {
+            ctx.fillStyle = '#111827';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(Math.round(val), px + cellW / 2, py + cellH / 2);
+          }
+        }
+      }
+      return;
+    }
+
+    // 3D Surface View
     const cx = c.width / 2, cy = c.height / 2 + 12;
     const scale = Math.min(c.width, c.height) / (Math.max(W, H) * 1.7);
     const proj = (x, y, z) => {
@@ -509,12 +554,14 @@
     };
     for (let y = 0; y < H - 1; y++) {
       for (let x = 0; x < W - 1; x++) {
-        const v1 = D[y*W + x] || 0, v2 = D[y*W + x+1] || 0, v3 = D[(y+1)*W + x+1] || 0, v4 = D[(y+1)*W + x] || 0;
+        const d1 = D[y*W + x], d2 = D[y*W + x+1], d3 = D[(y+1)*W + x+1], d4 = D[(y+1)*W + x];
+        const allEmpty = (d1 === null && d2 === null && d3 === null && d4 === null);
+        const v1 = d1 || 0, v2 = d2 || 0, v3 = d3 || 0, v4 = d4 || 0;
         const p1 = proj(x, y, v1), p2 = proj(x+1, y, v2), p3 = proj(x+1, y+1, v3), p4 = proj(x, y+1, v4);
-        ctx.fillStyle = valToColor((v1+v2+v3+v4)/4);
+        ctx.fillStyle = allEmpty ? '#f3f4f6' : valToColor((v1+v2+v3+v4)/4);
         ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.lineTo(p4[0],p4[1]); ctx.closePath(); ctx.fill();
         if (tools.grid) { ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 0.8; ctx.stroke(); }
-        if (tools.num && !targetCanvas) {
+        if (tools.num && !targetCanvas && d1 !== null) {
           ctx.fillStyle = '#111'; ctx.font = '8px sans-serif';
           ctx.fillText(Math.round(v1), p1[0]-4, p1[1]+3);
         }
