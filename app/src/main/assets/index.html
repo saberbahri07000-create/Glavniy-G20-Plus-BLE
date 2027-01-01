@@ -398,6 +398,14 @@
   const speakerOnSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
   const speakerOffSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
 
+  function notify(msg) {
+    if (window.AndroidBLE && window.AndroidBLE.showMsg) {
+      window.AndroidBLE.showMsg(msg);
+    } else {
+      alert(msg);
+    }
+  }
+
   function playAlertBeep(strength) {
     if (!soundOn) return;
     const now = Date.now();
@@ -421,13 +429,30 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    if (id.includes('scan') || id.includes('3d') || id === 'scr-live' || id === 'scr-point') document.getElementById('nav-scan').classList.add('active');
-    if (id === 'scr-records') { document.getElementById('nav-records').classList.add('active'); renderRecords(); }
+
+    if (id.includes('scan') || id.includes('3d') || id === 'scr-live' || id === 'scr-point') {
+      document.getElementById('nav-scan').classList.add('active');
+    }
+    if (id === 'scr-records') {
+      document.getElementById('nav-records').classList.add('active');
+      renderRecords();
+    }
     if (id === 'scr-devices') document.getElementById('nav-devices').classList.add('active');
     if (id === 'scr-profile') document.getElementById('nav-profile').classList.add('active');
     if (id === 'scr-settings') document.getElementById('nav-settings').classList.add('active');
+
+    // Auto-start immediately when entering Live Scan or Point Detection
+    if (id === 'scr-live' || id === 'scr-point') {
+      isPaused = false;
+      const liveBtn = document.getElementById('liveStopBtn');
+      const ptBtn = document.getElementById('ptStopBtn');
+      if (liveBtn) liveBtn.textContent = "⏸ Stop";
+      if (ptBtn) ptBtn.textContent = "⏸ Stop";
+      if (id === 'scr-live') drawLive();
+      if (id === 'scr-point') drawGauge(curVal);
+    }
+
     if (id === 'scr-3d-view') draw3D();
-    if (id === 'scr-point') drawGauge(curVal);
   }
 
   function toggleBleConnect() {
@@ -448,7 +473,17 @@
     if (btn) btn.textContent = isConnected ? "Disconnect" : "Connect";
   };
 
+  window.onBleBattery = function(level) {
+    document.querySelectorAll('.batt-badge').forEach(el => {
+      el.textContent = level + '%';
+    });
+  };
+
   window.onBleData = function(str) {
+    // Conrad GR-3 behavior: convert '0.00' to '1.00'
+    if (String(str).trim() === '0.00') {
+      str = '1.00';
+    }
     const n = parseFloat(str);
     if (isNaN(n)) return;
     rawVal = n;
@@ -467,7 +502,7 @@
     updateUI();
   };
 
-  function calibrate() { baseline = rawVal; curVal = 0; updateUI(); alert("Calibrated!"); }
+  function calibrate() { baseline = rawVal; curVal = 0; updateUI(); notify("Calibrated!"); }
   function toggleSound() {
     soundOn = !soundOn;
     document.querySelectorAll('.sound-icon').forEach(svg => {
@@ -664,10 +699,20 @@
   window.addEventListener('pointerup', () => drag = null);
 
   function saveCurrentRecord() {
-    const recs = JSON.parse(localStorage.getItem('g20_recs') || '[]');
-    recs.unshift({ name: "Scan_" + (recs.length+1), date: new Date().toLocaleString(), w: scanW, h: scanH, data: gridData });
-    localStorage.setItem('g20_recs', JSON.stringify(recs));
-    alert("Saved to Records!");
+    try {
+      const recs = JSON.parse(localStorage.getItem('g20_recs') || '[]');
+      recs.unshift({
+        name: "Scan_" + (recs.length + 1),
+        date: new Date().toLocaleString(),
+        w: scanW,
+        h: scanH,
+        data: gridData.slice()
+      });
+      localStorage.setItem('g20_recs', JSON.stringify(recs));
+      notify("Saved to Records!");
+    } catch (e) {
+      notify("Save error: " + e.message);
+    }
   }
 
   function renderRecords() {
