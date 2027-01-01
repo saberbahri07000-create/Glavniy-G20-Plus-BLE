@@ -28,16 +28,16 @@
   .topbar-title { font-size: 17px; font-weight: 700; flex: 1; text-align: center; }
   .back-btn { background: none; border: none; font-size: 16px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 0; cursor: pointer; }
   .status-row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
-  .status-pill { flex: 1; background: var(--card); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-size: 13px; font-weight: 600; }
+  .status-pill { flex: 1; background: var(--card); border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-size: 13.5px; font-weight: 600; }
   .status-left { display: flex; align-items: center; gap: 8px; }
-  .sound-btn { width: 42px; height: 42px; background: var(--card); border: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); font-size: 18px; cursor: pointer; }
-  .batt-badge { border: 1.5px solid #22c55e; background: #dcfce7; color: #166534; border-radius: 6px; padding: 1px 7px; font-size: 11px; font-weight: 700; }
+  .sound-btn { width: 44px; height: 44px; background: var(--card); border: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; color: #111827; }
+  .batt-badge { border: 1.5px solid #22c55e; background: #dcfce7; color: #166534; border-radius: 6px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
 
   /* Cards on Home Scan */
   .mode-card { background: var(--card); border-radius: 18px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); cursor: pointer; border: 1px solid rgba(0,0,0,0.02); }
   .mode-card:active { transform: scale(0.99); }
   .mode-head { display: flex; align-items: flex-start; gap: 12px; }
-  .mode-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+  .mode-icon { width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #111827; }
   .mode-title { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
   .mode-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
   .info-banner { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; color: #4b3d0b; margin-top: 4px; }
@@ -97,38 +97,50 @@
 
   /* Bottom Navigation */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: #fff; border-top: 1px solid #e5e7eb; display: flex; justify-content: space-around; align-items: center; z-index: 100; padding-bottom: 4px; }
-  .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #4b5563; font-size: 11px; font-weight: 600; cursor: pointer; width: 20%; }
+  .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #111827; font-size: 11px; font-weight: 600; cursor: pointer; width: 20%; }
   .nav-item.active { color: var(--purple); }
-  .nav-icon { font-size: 20px; }
+  .nav-icon { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
 
   <!-- 1. SCAN HOME SCREEN -->
   <div id="scr-scan" class="screen active">
-    <div style="font-size:15px;font-weight:700;margin-bottom:10px;">👤 Hello, Profile</div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:12px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+      <span>Hello, Profile</span>
+    </div>
     <div class="status-row">
       <div class="status-pill" onclick="go('scr-devices')">
-        <div class="status-left"><span>ᛒ</span> <span class="conn-text">Disconnected: G20</span></div>
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
         <span class="batt-badge">BLE</span>
       </div>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
     </div>
 
     <div class="mode-card" onclick="go('scr-3d-settings')">
       <div class="mode-head">
-        <div class="mode-icon">⬡</div>
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        </div>
         <div>
           <div class="mode-title">3D Scan</div>
           <div class="mode-desc">It allows you to detect buried objects, structures and anomalies with advanced underground imaging technology.</div>
         </div>
       </div>
-      <canvas id="homeWave" style="width:100%;height:78px;margin-top:10px;"></canvas>
+      <canvas id="homeWave" style="width:100%;height:86px;margin-top:10px;border-radius:10px;"></canvas>
     </div>
 
     <div class="mode-card" onclick="go('scr-live')">
       <div class="mode-head">
-        <div class="mode-icon">◎</div>
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6a6 6 0 1 0 6 6"/><path d="M12 10a2 2 0 1 0 2 2"/><path d="M12 12L12 4"/></svg>
+        </div>
         <div>
           <div class="mode-title">Live Graphic</div>
           <div class="mode-desc">Shows underground signals live.</div>
@@ -138,7 +150,9 @@
 
     <div class="mode-card" onclick="go('scr-point')">
       <div class="mode-head">
-        <div class="mode-icon">⊕</div>
+        <div class="mode-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+        </div>
         <div>
           <div class="mode-title">Point Detection</div>
           <div class="mode-desc">Measures precisely at your chosen point. Shows the target instantly on the live gauge.</div>
@@ -147,7 +161,7 @@
     </div>
 
     <div class="info-banner">
-      <span style="font-size:18px;">⚠️</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#facc15" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       <div><strong>Information</strong><br>Keep your device upright during use and take even steps.</div>
     </div>
   </div>
@@ -160,7 +174,8 @@
       <div style="width:50px;"></div>
     </div>
     <div class="info-banner" style="margin-bottom:10px;">
-      <span>⚠️</span> <strong>Don't forget to calibrate!</strong>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#facc15" stroke="#854d0e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <strong>Don't forget to calibrate!</strong>
     </div>
 
     <div class="seg-label">Scan mode:</div>
@@ -214,14 +229,24 @@
     </div>
     <canvas id="view3dCanvas"></canvas>
     <div class="tool-bar">
-      <button class="tool-btn" id="tb-3d" onclick="toggle3DTool('3d')"><span>🔄</span>3D</button>
-      <button class="tool-btn active" id="tb-grid" onclick="toggle3DTool('grid')"><span>#</span>Grill</button>
-      <button class="tool-btn" id="tb-num" onclick="toggle3DTool('num')"><span>🔢</span>Numeric</button>
-      <button class="tool-btn" id="tb-met" onclick="toggle3DTool('met')"><span>📏</span>Metric</button>
-      <button class="tool-btn active" id="tb-int" onclick="toggle3DTool('int')"><span>▲</span>Interpol</button>
+      <button class="tool-btn" id="tb-3d" onclick="toggle3DTool('3d')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>3D
+      </button>
+      <button class="tool-btn active" id="tb-grid" onclick="toggle3DTool('grid')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>Grill
+      </button>
+      <button class="tool-btn" id="tb-num" onclick="toggle3DTool('num')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>Numeric
+      </button>
+      <button class="tool-btn" id="tb-met" onclick="toggle3DTool('met')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/></svg>Metric
+      </button>
+      <button class="tool-btn active" id="tb-int" onclick="toggle3DTool('int')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 22 22 22 12 2"/></svg>Interpol
+      </button>
     </div>
     <div class="btn-row">
-      <button class="btn-outline" onclick="saveCurrentRecord()">💾 Save</button>
+      <button class="btn-outline" onclick="saveCurrentRecord()">Save</button>
       <button class="btn-grad" onclick="add3DPoint()">+ Pulse</button>
     </div>
   </div>
@@ -235,10 +260,15 @@
     </div>
     <div class="status-row">
       <div class="status-pill" onclick="go('scr-devices')">
-        <div class="status-left"><span>ᛒ</span> <span class="conn-text">Disconnected: G20</span></div>
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
         <span class="batt-badge">BLE</span>
       </div>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
     </div>
     <div class="big-val" id="liveVal">0</div>
     <div class="colorbar-wrap">
@@ -264,10 +294,15 @@
     </div>
     <div class="status-row">
       <div class="status-pill" onclick="go('scr-devices')">
-        <div class="status-left"><span>ᛒ</span> <span class="conn-text">Disconnected: G20</span></div>
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: G20</span>
+        </div>
         <span class="batt-badge">BLE</span>
       </div>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
     </div>
     <div class="gauge-wrap">
       <canvas id="gaugeCanvas" width="270" height="250"></canvas>
@@ -301,9 +336,14 @@
     </div>
     <div class="status-row">
       <div class="status-pill">
-        <div class="status-left"><span>ᛒ</span> <span class="conn-text">Disconnected: Glavniy g20-Plus</span></div>
+        <div class="status-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+          <span class="conn-text">Disconnected: Glavniy g20-Plus</span>
+        </div>
       </div>
-      <button class="sound-btn" onclick="toggleSound()">🔊</button>
+      <button class="sound-btn" onclick="toggleSound()">
+        <svg class="sound-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
     </div>
     <div style="background:#fff;border-radius:16px;padding:14px;">
       <div style="font-weight:700;font-size:15px;margin-bottom:8px;">Paired Bluetooth LE Device</div>
@@ -329,11 +369,21 @@
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
-    <button class="nav-item" id="nav-profile" onclick="go('scr-profile')"><span class="nav-icon">👤</span>Profile</button>
-    <button class="nav-item" id="nav-records" onclick="go('scr-records')"><span class="nav-icon">💾</span>Records</button>
-    <button class="nav-item active" id="nav-scan" onclick="go('scr-scan')"><span class="nav-icon">⛶</span>Scan</button>
-    <button class="nav-item" id="nav-devices" onclick="go('scr-devices')"><span class="nav-icon">ᛒ</span>Devices</button>
-    <button class="nav-item" id="nav-settings" onclick="go('scr-settings')"><span class="nav-icon">⚙</span>Settings</button>
+    <button class="nav-item" id="nav-profile" onclick="go('scr-profile')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>Profile
+    </button>
+    <button class="nav-item" id="nav-records" onclick="go('scr-records')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>Records
+    </button>
+    <button class="nav-item active" id="nav-scan" onclick="go('scr-scan')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg></span>Scan
+    </button>
+    <button class="nav-item" id="nav-devices" onclick="go('scr-devices')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></span>Devices
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="go('scr-settings')">
+      <span class="nav-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>Settings
+    </button>
   </div>
 
 <script>
@@ -343,6 +393,9 @@
   let tools = { '3d': false, grid: true, num: false, met: false, int: true };
   let rotX = 0.65, rotZ = -0.6;
   let liveHistory = [];
+
+  const speakerOnSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+  const speakerOffSvg = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#111827"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
 
   function go(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -387,7 +440,12 @@
   };
 
   function calibrate() { baseline = rawVal; curVal = 0; updateUI(); alert("Calibrated!"); }
-  function toggleSound() { soundOn = !soundOn; document.querySelectorAll('.sound-btn').forEach(b => b.textContent = soundOn ? '🔊' : '🔇'); }
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.querySelectorAll('.sound-icon').forEach(svg => {
+      svg.innerHTML = soundOn ? speakerOnSvg : speakerOffSvg;
+    });
+  }
   function togglePause() {
     isPaused = !isPaused;
     const t = isPaused ? "▶ Start" : "⏸ Stop";
@@ -505,7 +563,6 @@
     ctx.clearRect(0, 0, c.width, c.height);
     const W = wCount || scanW, H = hCount || scanH, D = dataArr || gridData;
 
-    // 2D Flat Grid View (empty cells until scanned)
     if (!targetCanvas && !tools['3d']) {
       const pad = 10;
       const cellW = (c.width - pad * 2) / W;
@@ -516,11 +573,7 @@
           const val = D[idx];
           const px = pad + x * cellW;
           const py = pad + y * cellH;
-          if (val === null || val === undefined) {
-            ctx.fillStyle = '#f3f4f6';
-          } else {
-            ctx.fillStyle = valToColor(val);
-          }
+          ctx.fillStyle = (val === null || val === undefined) ? '#f3f4f6' : valToColor(val);
           ctx.fillRect(px, py, cellW, cellH);
           if (tools.grid) {
             ctx.strokeStyle = '#cbd5e1';
@@ -544,7 +597,6 @@
       return;
     }
 
-    // 3D Surface View
     const cx = c.width / 2, cy = c.height / 2 + 12;
     const scale = Math.min(c.width, c.height) / (Math.max(W, H) * 1.7);
     const proj = (x, y, z) => {
@@ -601,18 +653,44 @@
     });
   }
 
-  // Decorative wireframe on home card
+  // Colored 3D wireframe mesh on home card
   (function(){
     const c = document.getElementById('homeWave');
-    c.width = 320; c.height = 78;
+    c.width = 320; c.height = 86;
     const ctx = c.getContext('2d');
-    ctx.strokeStyle = 'rgba(100,116,139,0.45)'; ctx.lineWidth = 0.8;
-    for (let y = 0; y < 8; y++) {
+    const cols = 30, rows = 10;
+    const pts = [];
+    for (let y = 0; y <= rows; y++) {
+      const row = [];
+      for (let x = 0; x <= cols; x++) {
+        const nx = (x / cols) * 320;
+        const ny = 14 + (y / rows) * 66;
+        const redPeak = Math.exp(-(Math.pow((x - 22)/3.5, 2) + Math.pow((y - 4)/2.5, 2))) * 26;
+        const greenPeak = Math.exp(-(Math.pow((x - 10)/4.0, 2) + Math.pow((y - 6)/2.8, 2))) * 12;
+        row.push([nx, ny - redPeak - greenPeak, redPeak - greenPeak]);
+      }
+      pts.push(row);
+    }
+    const g1 = ctx.createRadialGradient(235, 36, 4, 235, 36, 45);
+    g1.addColorStop(0, 'rgba(239,68,68,0.28)'); g1.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, 320, 86);
+    const g2 = ctx.createRadialGradient(110, 52, 4, 110, 52, 45);
+    g2.addColorStop(0, 'rgba(34,197,94,0.24)'); g2.addColorStop(1, 'rgba(34,197,94,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, 320, 86);
+    ctx.strokeStyle = 'rgba(71,85,105,0.48)'; ctx.lineWidth = 0.7;
+    for (let y = 0; y <= rows; y++) {
       ctx.beginPath();
-      for (let x = 0; x <= 320; x += 12) {
-        const amp = Math.exp(-Math.pow((x - 220)/45, 2)) * 26;
-        const yy = 22 + y * 6 - amp * Math.sin((y+1)/8 * Math.PI);
-        if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      for (let x = 0; x <= cols; x++) {
+        const p = pts[y][x];
+        if (x === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+    }
+    for (let x = 0; x <= cols; x++) {
+      ctx.beginPath();
+      for (let y = 0; y <= rows; y++) {
+        const p = pts[y][x];
+        if (y === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
       }
       ctx.stroke();
     }
